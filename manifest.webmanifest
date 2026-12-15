@@ -1,0 +1,55 @@
+{
+ "id": "./",
+ "name": "سجل غيابات وتأخرات التلاميذ",
+ "short_name": "سجل الغيابات",
+ "description": "تسجيل غياب وتأخر التلاميذ والأساتذة بالساعات، وطباعة السجل الشهري والتقرير اليومي والوثائق، بدون إنترنت وبياناتك على جهازك.",
+ "lang": "ar",
+ "dir": "rtl",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "orientation": "portrait",
+ "background_color": "#f6f3ec",
+ "theme_color": "#5f8374",
+ "categories": [
+  "education",
+  "productivity"
+ ],
+ "icons": [
+  {
+   "src": "icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any maskable"
+  },
+  {
+   "src": "icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any maskable"
+  }
+ ],
+ "screenshots": [
+  {
+   "src": "shot-1.png",
+   "sizes": "540x960",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "الشاشة الرئيسية"
+  },
+  {
+   "src": "shot-2.png",
+   "sizes": "540x960",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "التسجيل اليومي"
+  },
+  {
+   "src": "shot-3.png",
+   "sizes": "540x960",
+   "type": "image/png",
+   "form_factor": "narrow",
+   "label": "الإحصائيات"
+  }
+ ]
+}
