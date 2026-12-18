@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#5f8374">
+<meta name="copyright" content="© 2026 — جميع الحقوق محفوظة">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
@@ -139,7 +140,7 @@ h1{color:var(--acc);font-weight:800}
 <div id="app"></div>
 <script>
 const K='school-absence-v1';
-const GATE=true,SECRET='af8a0f773c03fd9f0ee310caf0cf2159',CONTACT='213697207208';
+const GATE=true,PUBKEY='e7099f0397634f5fa7974081184a73ec4452fe1f3623f07494ced51ce6e992fd',CONTACT='213697207208';
 const empty=()=>({classes:[],rec:{},days:{}});
 let L=empty();
 try{const r=localStorage.getItem(K);if(r)L=Object.assign(empty(),JSON.parse(r))}catch(e){}
@@ -214,22 +215,46 @@ function vSt(){
  <section class="card"><h2>تلاميذ القسم: ${esc(c.name)}</h2><p class="mute">اضغط على سطر قسم في الجدول أعلاه لعرض تلاميذه.</p><div class="wrap"><table><tr><th>التلميذ</th><th>${UG()}</th><th>منها مبررة</th><th>التأخرات</th><th>نسبة غيابه</th></tr>${stu.map(r=>`<tr><td>${nameOf(r.s,c.students)}</td><td class="n">${r.a}</td><td class="n">${r.aj}</td><td class="n">${r.l}</td><td class="n rate">${r.rate.toFixed(1)}%</td></tr>`).join('')}</table></div></section>`;
 }
 
-function sha256(b){const K=[],h0=[];{let n=2,c=0;const f=x=>(x-Math.floor(x))*4294967296|0;while(c<64){let p=1;for(let d=2;d*d<=n;d++)if(n%d==0){p=0;break}if(p){if(c<8)h0[c]=f(Math.sqrt(n));K[c++]=f(Math.cbrt(n))}n++}}
- const l=b.length,nb=((l+9+63)>>6)<<6,m=new Uint8Array(nb);m.set(b);m[l]=128;const dv=new DataView(m.buffer);dv.setUint32(nb-4,(l*8)>>>0);dv.setUint32(nb-8,Math.floor(l*8/4294967296));
- const H=h0.slice(),w=new Int32Array(64);
- for(let o=0;o<nb;o+=64){for(let i=0;i<16;i++)w[i]=dv.getInt32(o+i*4);
-  for(let i=16;i<64;i++){const x=w[i-15],y=w[i-2];w[i]=(w[i-16]+(((x>>>7)|(x<<25))^((x>>>18)|(x<<14))^(x>>>3))+w[i-7]+(((y>>>17)|(y<<15))^((y>>>19)|(y<<13))^(y>>>10)))|0}
-  let [a,bb,c,d,e,f,g,h]=H;
-  for(let i=0;i<64;i++){const t1=(h+(((e>>>6)|(e<<26))^((e>>>11)|(e<<21))^((e>>>25)|(e<<7)))+((e&f)^(~e&g))+K[i]+w[i])|0,t2=((((a>>>2)|(a<<30))^((a>>>13)|(a<<19))^((a>>>22)|(a<<10)))+((a&bb)^(a&c)^(bb&c)))|0;h=g;g=f;f=e;e=(d+t1)|0;d=c;c=bb;bb=a;a=(t1+t2)|0}
-  [a,bb,c,d,e,f,g,h].forEach((v,i)=>H[i]=(H[i]+v)|0)}
- const out=new Uint8Array(32),ov=new DataView(out.buffer);H.forEach((v,i)=>ov.setInt32(i*4,v));return out}
-const hmac=(ks,ms)=>{const e=new TextEncoder(),k=e.encode(ks),m=e.encode(ms),kp=new Uint8Array(64);kp.set(k);const ip=new Uint8Array(64+m.length);for(let i=0;i<64;i++)ip[i]=kp[i]^0x36;ip.set(m,64);const ih=sha256(ip),op=new Uint8Array(96);for(let i=0;i<64;i++)op[i]=kp[i]^0x5c;op.set(ih,64);return sha256(op)};
-const b32=u=>{const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';let o='',bits=0,v=0;for(const x of u){v=(v<<8)|x;bits+=8;while(bits>=5){o+=A[(v>>>(bits-5))&31];bits-=5}v&=(1<<bits)-1;if(o.length>=10)break}return o.slice(0,10)};
-const macOf=(lb,ex)=>b32(hmac(SECRET,lb+'|'+ex));
+const ED=(()=>{const U64=(1n<<64n)-1n;
+function iroot(n,k){const K=BigInt(k);let x=1n<<BigInt(Math.ceil(n.toString(2).length/k));for(;;){const y=((K-1n)*x+n/(x**(K-1n)))/K;if(y>=x)return x;x=y}}
+const PR=[];for(let n=2;PR.length<80;n++){let p=true;for(let d=2;d*d<=n;d++)if(n%d===0){p=false;break}if(p)PR.push(BigInt(n))}
+const K512=PR.map(p=>iroot(p<<192n,3)&U64),H512=PR.slice(0,8).map(p=>iroot(p<<128n,2)&U64);
+function sha512(m){const rot=(x,n)=>((x>>n)|(x<<(64n-n)))&U64,l=m.length,pl=((l+17+127)>>7)<<7,b=new Uint8Array(pl);b.set(m);b[l]=0x80;const bl=BigInt(l)*8n;for(let i=0;i<16;i++)b[pl-1-i]=Number((bl>>BigInt(8*i))&255n);
+ let h=H512.slice();
+ for(let o=0;o<pl;o+=128){const w=new Array(80);for(let i=0;i<16;i++){let v=0n;for(let j=0;j<8;j++)v=(v<<8n)|BigInt(b[o+i*8+j]);w[i]=v}
+  for(let i=16;i<80;i++){const a=w[i-15],c=w[i-2];w[i]=(w[i-16]+(rot(a,1n)^rot(a,8n)^(a>>7n))+w[i-7]+(rot(c,19n)^rot(c,61n)^(c>>6n)))&U64}
+  let [a,bb,c,d,e,f,g,hh]=h;
+  for(let i=0;i<80;i++){const t1=(hh+(rot(e,14n)^rot(e,18n)^rot(e,41n))+((e&f)^((~e&U64)&g))+K512[i]+w[i])&U64,t2=((rot(a,28n)^rot(a,34n)^rot(a,39n))+((a&bb)^(a&c)^(bb&c)))&U64;hh=g;g=f;f=e;e=(d+t1)&U64;d=c;c=bb;bb=a;a=(t1+t2)&U64}
+  h=[a,bb,c,d,e,f,g,hh].map((v,i)=>(h[i]+v)&U64)}
+ const out=new Uint8Array(64);h.forEach((v,i)=>{for(let j=0;j<8;j++)out[i*8+j]=Number((v>>BigInt(56-8*j))&255n)});return out}
+const P=(1n<<255n)-19n,Q=(1n<<252n)+27742317777372353535851937790883648493n;
+const md=(a,m=P)=>{const r=a%m;return r>=0n?r:r+m};
+const pw=(b,e,m=P)=>{let r=1n;b=md(b,m);while(e>0n){if(e&1n)r=r*b%m;b=b*b%m;e>>=1n}return r};
+const inv=a=>pw(a,P-2n),D=md(-121665n*inv(121666n)),SQ1=pw(2n,(P-1n)/4n);
+function rx(y,s){const x2=md((y*y-1n)*inv(D*y*y+1n));let x=pw(x2,(P+3n)/8n);if(md(x*x-x2)!==0n)x=md(x*SQ1);if(md(x*x-x2)!==0n)return null;if((x&1n)!==s)x=P-x;return x}
+const By=md(4n*inv(5n)),Bx=rx(By,0n),BP=[Bx,By,1n,md(Bx*By)];
+function padd(p,q){const [x1,y1,z1,t1]=p,[x2,y2,z2,t2]=q,a=md((y1-x1)*(y2-x2)),b=md((y1+x1)*(y2+x2)),c=md(2n*t1*t2*D),d=md(2n*z1*z2),e=b-a,f=d-c,g=d+c,h=b+a;return [md(e*f),md(g*h),md(f*g),md(e*h)]}
+function pmul(s,p){let q=[0n,1n,1n,0n];while(s>0n){if(s&1n)q=padd(q,p);p=padd(p,p);s>>=1n}return q}
+const le=b=>{let v=0n;for(let i=b.length-1;i>=0;i--)v=(v<<8n)|BigInt(b[i]);return v};
+const el=(v,n)=>{const o=new Uint8Array(n);for(let i=0;i<n;i++){o[i]=Number(v&255n);v>>=8n}return o};
+const penc=p=>{const zi=inv(p[2]),x=md(p[0]*zi),y=md(p[1]*zi),o=el(y,32);o[31]|=Number(x&1n)<<7;return o};
+function pdec(b){const v=le(b),y=v&((1n<<255n)-1n),x=rx(y,v>>255n);return x===null?null:[x,y,1n,md(x*y)]}
+const cat=(...a)=>{const o=new Uint8Array(a.reduce((n,x)=>n+x.length,0));let i=0;a.forEach(x=>{o.set(x,i);i+=x.length});return o};
+function edVerify(pub,msg,sig){try{if(sig.length!==64||pub.length!==32)return false;const A=pdec(pub),R=pdec(sig.slice(0,32)),S=le(sig.slice(32));if(!A||!R||S>=Q)return false;const k=le(sha512(cat(sig.slice(0,32),pub,msg)))%Q,L=pmul(S,BP),Rr=padd(R,pmul(k,A));return md(L[0]*Rr[2]-Rr[0]*L[2])===0n&&md(L[1]*Rr[2]-Rr[1]*L[2])===0n}catch(e){return false}}
+function edPub(seed){const h=sha512(seed),a=h.slice(0,32);a[0]&=248;a[31]&=127;a[31]|=64;return penc(pmul(le(a),BP))}
+function edSign(seed,msg){const h=sha512(seed),a0=h.slice(0,32);a0[0]&=248;a0[31]&=127;a0[31]|=64;const a=le(a0),A=penc(pmul(a,BP)),r=le(sha512(cat(h.slice(32),msg)))%Q,R=penc(pmul(r,BP)),k=le(sha512(cat(R,A,msg)))%Q;return cat(R,el((r+k*a)%Q,32))}
+const B32A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function b32e(u){let o='',bits=0,v=0;for(const x of u){v=(v<<8)|x;bits+=8;while(bits>=5){o+=B32A[(v>>>(bits-5))&31];bits-=5}v&=(1<<bits)-1}if(bits>0)o+=B32A[(v<<(5-bits))&31];return o}
+function b32d(s,n){let bits=0,v=0;const o=[];for(const ch of s){const i=B32A.indexOf(ch);if(i<0)return null;v=(v<<5)|i;bits+=5;if(bits>=8){o.push((v>>>(bits-8))&255);bits-=8}v&=(1<<bits)-1}return o.length>=n?new Uint8Array(o.slice(0,n)):null}
+const hex2=h=>new Uint8Array(h.match(/../g).map(x=>parseInt(x,16))),u2hex=u=>[...u].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+return {edVerify,edPub,edSign,b32e,b32d,hex2,u2hex}})();
 const licKey=K+'-lic',trKey=K+'-trial';
 let memLic='',showAct=false;
 const normCode=c=>String(c||'').replace(/[\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g,'').trim().toUpperCase().replace(/[\u2010-\u2015\u2212\u0640\s]+/g,'-');
-function checkCode(code){const p=normCode(code).split('-');if(p.length!==4)return null;const [lb,ex,m1,m2]=p;if(!/^[A-Z0-9]{2,12}$/.test(lb)||macOf(lb,ex)!==m1+m2)return null;const now=today().slice(0,4)+today().slice(5,7);return {label:lb,exp:ex,expired:!(ex==='LIFE'||(/^\d{6}$/.test(ex)&&ex>=now))}}
+const ccache={};
+function chkSig(raw){const p=raw.split('-');if(p.length<3||!PUBKEY)return null;const lb=p[0],ex=p[1],sg=p.slice(2).join('');if(!/^[A-Z0-9]{2,12}$/.test(lb)||!(ex==='LIFE'||/^\d{6}$/.test(ex))||sg.length!==103)return null;const sig=ED.b32d(sg,64);if(!sig)return null;return ED.edVerify(ED.hex2(PUBKEY),new TextEncoder().encode(lb+'|'+ex),sig)?{label:lb,exp:ex}:null}
+function checkCode(code){const raw=normCode(code);if(!(raw in ccache))ccache[raw]=chkSig(raw);const v=ccache[raw];if(!v)return null;const now=today().slice(0,4)+today().slice(5,7);return {label:v.label,exp:v.exp,expired:!(v.exp==='LIFE'||v.exp>=now)}}
 function licInfo(){let c='';try{c=localStorage.getItem(licKey)||''}catch(e){}return checkCode(c||memLic||(S.cfg&&S.cfg.lic)||'')}
 function firstUse(){const c=[];let t=0;try{t=+localStorage.getItem(trKey)}catch(e){}if(t)c.push(t);if(S.cfg&&+S.cfg.ts)c.push(+S.cfg.ts);
  const idT=id=>{const n=parseInt(String(id).slice(0,8),36);return n>1.5e12&&n<4e12?n:0};
@@ -476,7 +501,7 @@ function vLog(){const L=[...(S.log||[])].sort((a,b)=>a.d<b.d?1:-1);
  const rows=L.map(x=>{const o=stOf(x.sid),nm=o?o.s.name:'(تلميذ محذوف)',cn=o?o.c.name:'',lab=x.ty==='warn'?(x.lv||'تنبيه وتحذير'):DT[x.ty];return `<li class="st" data-qk="log" data-s="${esc(norm(nm+' '+lab+' '+cn+' '+(x.why||'')))}"><span class="nm">${esc(nm)}<br><span class="mute">${esc(cn)}</span></span><span class="mute">${fdate(x.d)}<br><b>${esc(lab)}</b></span><span class="mute" style="width:100%">${esc(x.why||'')}</span><button class="del" data-act="dellog" data-id="${x.id}">${delArm===x.id?'تأكيد الحذف':'حذف'}</button></li>`}).join('');
  return `<section class="card"><h2>سجل المتابعة</h2><p class="mute">تُسجَّل هنا الاستدعاءات والتنبيهات والتقارير عند طباعتها من نافذة الوثائق، لتعرف ما وُجّه لكل تلميذ.</p>${L.length?sbox('log')+`<ul class="list">${rows}</ul>`:'<p class="empty">لا توجد وثائق مسجّلة بعد.</p>'}</section>`}
 const LOGO=`<svg viewBox="0 0 64 64" width="52" height="52" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#5f8374"/><rect x="16" y="12" width="32" height="40" rx="4" fill="#fffdf9"/><rect x="16" y="12" width="6" height="40" rx="3" fill="#c8795a"/><path d="M27 22h16M27 29h16M27 36h16M27 43h16" stroke="#9db1a5" stroke-width="2"/><g fill="#c8795a"><rect x="38" y="19" width="5" height="6" rx="1"/><rect x="31" y="33" width="5" height="6" rx="1"/></g></svg>`;
-const APP_VER='1.3';
+const APP_VER='1.4';
 function vHome(){
  const td=today(),cf=S.cfg||{},y=+td.slice(0,4),mo=+td.slice(5,7),sy=mo>=9?y+'/'+(y+1):(y-1)+'/'+y,U=HALF()?'أنصاف الأيام':'ساعات';
  let N=0,ab=0,lt=0,ha=0,cap=0;const G=S.classes.flatMap(c=>c.students),gm=G.filter(s=>s.g==='ذ').length,gf=G.filter(s=>s.g==='أ').length;
@@ -496,8 +521,9 @@ function vHome(){
  const topc=top.length?`<div class="dc" style="--c:#c8795a;margin-bottom:12px"><h3>الأكثر غياباً هذا الشهر</h3><table class="rp">${top.slice(0,5).map(x=>`<tr><td class="nm2">${nameOf(x.s,x.c.students)}<br><span class="mute">${esc(x.c.name)}</span></td><td><b>${x.h}</b> ${U}<br><span class="mute">${x.u} غير مبرَّرة</span></td></tr>`).join('')}</table></div>`:'';
  const TL=[['cls','🏫','الأقسام والتلاميذ','#5f8374'],['reg','✅','التسجيل اليومي','#6f9a5b'],['tea','👩‍🏫','الأساتذة','#8a7aa8'],['st','📊','الإحصائيات','#c9964f'],['prt','🖨️','طباعة السجل','#5b94a3'],['rep','📋','التقرير اليومي','#c8795a'],['doc','📄','الوثائق','#b8718a'],['log','🗂️','سجل المتابعة','#7a6fa0']];
  const tiles=`<div class="tiles">${TL.map(([k,i,l,c])=>`<button class="tile" style="--c:${c}" data-act="tab" data-v="${k}"><i>${i}</i>${l}</button>`).join('')}</div>`;
+ const foot=`<p class="mute" style="text-align:center;font-size:.8rem;margin-top:14px">© 2026 · جميع الحقوق محفوظة · يُمنع النسخ أو إعادة البيع أو مشاركة أكواد التفعيل دون إذن كتابي${CONTACT?` · واتساب ${esc(CONTACT)}`:''}</p>`;
  const set=`<details class="card" style="margin-top:12px"><summary>بيانات المؤسسة والإعدادات</summary>${GATE?`<p class="mute">${licLine()}</p>`:''}<input id="cfs" placeholder="اسم المؤسسة" value="${esc(cf.school||'')}">${wilSel()}<input id="cfthr" type="number" min="0" placeholder="حد الغياب غير المبرَّر في الشهر لإظهار التنبيه (0 = معطّل)" value="${thr||''}"></details>`;
- return hdr+(showInst?instHelp():'')+(showUpd?updHelp():'')+cards+alert+topc+tiles+set;
+ return hdr+(showInst?instHelp():'')+(showUpd?updHelp():'')+cards+alert+topc+tiles+set+foot;
 }
 setInterval(()=>{const e=$('#clk');if(e)e.textContent=new Date().toLocaleTimeString('en-GB')},1000);
 let showInst=false;
@@ -547,7 +573,7 @@ $('#app').addEventListener('click',e=>{
  else if(a==='upl'){upload()}
  else if(a==='actshow'){showAct=true}
  else if(a==='actback'){showAct=false}
- else if(a==='actgo'){const raw=normCode($('#ac').value),v=checkCode(raw);if(!v)flash='الكود غير صحيح. انسخه كاملاً كما وصلك (أربعة أجزاء تفصل بينها شرطات).';else if(v.expired)flash='هذا الكود منتهي الصلاحية.';else{memLic=raw;(S.cfg||(S.cfg={})).lic=raw;save();try{localStorage.setItem(licKey,raw)}catch(e){}showAct=false;flash='تم التفعيل.'}}
+ else if(a==='actgo'){const raw=normCode($('#ac').value),v=checkCode(raw);if(!v)flash='الكود غير صحيح. انسخه كاملاً كما وصلك، فهو طويل (يبدأ بالاسم ثم تاريخ الانتهاء).';else if(v.expired)flash='هذا الكود منتهي الصلاحية.';else{memLic=raw;(S.cfg||(S.cfg={})).lic=raw;save();try{localStorage.setItem(licKey,raw)}catch(e){}showAct=false;flash='تم التفعيل.'}}
  else if(a==='xls'){exportXls();return}
  else if(a==='bkup'){doBackup();return}
  else if(a==='slnew'){const o=findOwn(id);if(o){o.sl=o.sl||{};o.sl[0]=[{p:0,t:'',c:''}];recTT(o);save()}}
